@@ -16,6 +16,7 @@ import { PinInput } from '../../components/PinInput';
 import { StepHeading } from '../../components/StepHeading';
 import Footer from '../components/Footer';
 import { formatMoney, safeParseMoney } from '../../utils/money';
+import { SpokenMoney as Money, SpokenIban, UserText } from '../../components/Spoken';
 import { maskIban } from '../../utils/iban';
 import { TRANSFER_LIMITS } from '../../lib/limits';
 import {
@@ -25,8 +26,7 @@ import {
 const STEP_COUNT = 4;
 
 /** Numbers/IBANs must keep left-to-right order inside Urdu (RTL) text. */
-const Ltr = ({ children }: { children: React.ReactNode }) => <bdi dir="ltr">{children}</bdi>;
-const Money = ({ value }: { value: number | string }) => <Ltr>Rs. {formatMoney(value)}</Ltr>;
+const Ltr = ({ children }: { children: React.ReactNode }) => <bdi dir="ltr" lang="en">{children}</bdi>;
 
 // ──────────────────────────── Step bar ────────────────────────────
 const StepBar = React.memo(({ current }: { current: number }) => {
@@ -101,9 +101,9 @@ const BeneficiaryCard = React.memo(({ beneficiary, isSelected, onSelect }: {
         {initials}
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block text-sm font-semibold text-white truncate">{beneficiary.name}</span>
-        <span className="block text-xs text-white/70 truncate"><Ltr>{maskIban(beneficiary.iban)}</Ltr></span>
-        <span className="block text-xs text-white/70 truncate">{beneficiary.bank}</span>
+        <span className="block text-sm font-semibold text-white truncate"><UserText text={beneficiary.name} /></span>
+        <span className="block text-xs text-white/70 truncate"><SpokenIban iban={beneficiary.iban} /></span>
+        <span className="block text-xs text-white/70 truncate"><UserText text={beneficiary.bank} /></span>
       </span>
       {isSelected && <CheckCircle2 className="w-5 h-5 text-[#FF7F50] flex-shrink-0" aria-hidden="true" />}
     </button>
@@ -277,7 +277,7 @@ function Step2({ beneficiary, availableBalance, initialAmount, initialNote, onNe
       <div>
         <StepHeading focus={focusHeading}>{t('transfer.enterAmount')}</StepHeading>
         <p className="text-sm text-white/70 mt-0.5">
-          {t('transfer.sendingTo')} <span className="font-semibold text-white">{beneficiary.name}</span> · {beneficiary.bank}
+          {t('transfer.sendingTo')} <span className="font-semibold text-white"><UserText text={beneficiary.name} /></span> · <UserText text={beneficiary.bank} />
         </p>
       </div>
 
@@ -410,11 +410,11 @@ function Step3({ beneficiary, amount, note, hasPin, mfaFresh, isProcessing, bann
       </div>
 
       <dl className="bg-white/5 border border-white/10 rounded-xl p-4 space-y-2 text-sm">
-        <div className="flex justify-between gap-3"><dt className="text-white/70">{t('transfer.to')}</dt><dd className="font-semibold text-white text-end">{beneficiary.name}</dd></div>
-        <div className="flex justify-between gap-3"><dt className="text-white/70">{t('transfer.bankName')}</dt><dd className="font-semibold text-white text-end">{beneficiary.bank}</dd></div>
-        <div className="flex justify-between gap-3"><dt className="text-white/70">{t('transfer.iban')}</dt><dd className="font-semibold text-white text-end"><Ltr>{maskIban(beneficiary.iban)}</Ltr></dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-white/70">{t('transfer.to')}</dt><dd className="font-semibold text-white text-end"><UserText text={beneficiary.name} /></dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-white/70">{t('transfer.bankName')}</dt><dd className="font-semibold text-white text-end"><UserText text={beneficiary.bank} /></dd></div>
+        <div className="flex justify-between gap-3"><dt className="text-white/70">{t('transfer.iban')}</dt><dd className="font-semibold text-white text-end"><SpokenIban iban={beneficiary.iban} /></dd></div>
         <div className="flex justify-between gap-3"><dt className="text-white/70">{t('common.amount')}</dt><dd className="font-bold text-white text-end text-base"><Money value={num} /></dd></div>
-        {note && <div className="flex justify-between gap-3"><dt className="text-white/70">{t('transfer.noteLabel')}</dt><dd className="text-white text-end break-words max-w-[60%]">{note}</dd></div>}
+        {note && <div className="flex justify-between gap-3"><dt className="text-white/70">{t('transfer.noteLabel')}</dt><dd className="text-white text-end break-words max-w-[60%]"><UserText text={note} /></dd></div>}
       </dl>
 
       {hasPin === false && <CreatePin onCreate={onCreatePin} />}
@@ -511,7 +511,7 @@ function Step4({ result, beneficiary, note, onReset, focusHeading }: {
   const rows: Array<[string, React.ReactNode]> = [
     [t('transfer.date'), dateStr],
     [t('transfer.reference'), <Ltr key="r">{result.reference}</Ltr>],
-    [t('transfer.stepBeneficiary'), beneficiary.name],
+    [t('transfer.stepBeneficiary'), <UserText key="n" text={beneficiary.name} />],
     [t('transfer.amountSent'), <Money key="a" value={result.amount} />],
     [t('transfer.newBalance'), <Money key="b" value={result.new_balance} />],
     [t('common.status'), <span key="s" className="text-green-300">{t('common.completed')}</span>],

@@ -42,6 +42,13 @@ test('switching English to Urdu on the review step keeps the transfer, the PIN d
   await expect(summary).toContainText('Ayesha Khan');
   await expect(summary.locator('bdi[dir="ltr"]', { hasText: 'Rs. 1,500.00' })).toBeVisible();
 
+  // 4b. what a voice reads: a plain sentence in the page language (no "Rs." / bullets for an Urdu voice to trip over),
+  //     while a Latin-script name keeps its own language tag
+  await expect(summary.locator('.sr-only', { hasText: '1,500 روپے' })).toHaveCount(1);
+  await expect(summary.locator('.sr-only', { hasText: 'آخری ہندسے 6702' })).toHaveCount(1);
+  await expect(summary.locator('span[lang="en"]', { hasText: 'Ayesha Khan' })).toHaveCount(1);
+  await expect(summary.locator('[aria-hidden="true"]', { hasText: 'Rs. 1,500.00' })).toHaveCount(1);
+
   // 5. the half-typed PIN survived; the user did not have to start over
   await expect(page.getByLabel('ہندسہ 1 از 6').first()).toHaveValue('4');
   await expect(page.getByLabel('ہندسہ 2 از 6').first()).toHaveValue('8');

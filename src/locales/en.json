@@ -452,7 +452,9 @@
   "a11y": {
     "skipToContent": "Skip to main content",
     "switchLanguage": "Switch language to {{language}}",
-    "languageChanged": "Language changed to English"
+    "languageChanged": "Language changed to English",
+    "rupees": "{{amount}} rupees",
+    "ibanEnding": "ending in {{last4}}"
   },
   "footer": {
     "tagline": "A sandbox digital wallet: send money to saved beneficiaries, set budgets and savings goals, in English or Urdu. Built as a portfolio project; all money is simulated.",

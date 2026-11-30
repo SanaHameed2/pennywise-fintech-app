@@ -1,24 +1,22 @@
-Pennywise update pack (after the 26 Nov NVDA test)
+Pennywise update pack 2 (focus hand-back, spoken read-back, screen reader checklist)
 
-Extract this zip INTO your project folder and choose "replace" for existing files.
-These 11 files are the only ones that changed since the version you deployed before recording the video.
+Extract INTO your project folder, replace existing files. 13 files. This pack assumes you already applied
+pennywise-update-2026-11-27.zip (it changes LanguageToggle.tsx again).
 
-Behaviour (what users see):
-  src/components/LanguageToggle.tsx        focus goes back to the PIN digit; button named "Urdu" (script is decorative)
-  src/components/LanguageAnnouncer.tsx     announcement is English first, then Urdu
-  src/locales/en.json                      "cryptographic PIN" wording removed
-  src/locales/ur.json                      matching Urdu wording
+Behaviour:
+  src/components/LanguageToggle.tsx   focus hand-back only on the same page; falls back to the step heading
+  src/components/Spoken.tsx           NEW: amounts/IBAN spoken as plain sentences; names tagged by script
+  src/utils/lang.ts                   NEW: script detection + spoken number helper
+  src/app/pages/TransferWizard.tsx    uses the above on the beneficiary card, amount step, review step, receipt
+  src/locales/en.json, ur.json        two new strings (a11y.rupees, a11y.ibanEnding)
 
-Tests (so CI stays green):
-  src/components/__tests__/LanguageAnnouncer.test.tsx
-  src/components/__tests__/LanguageToggle.test.tsx      (new)
-  src/components/__tests__/pages-a11y.test.tsx
-  src/__tests__/i18n.test.ts                            (also blocks the word "cryptographic")
+Tests:
+  src/components/__tests__/LanguageToggle.test.tsx, Spoken.test.tsx
+  src/utils/__tests__/lang.test.ts
   tests/e2e/language-switch.spec.ts
 
 Docs:
-  docs/ACCESSIBILITY_TESTING.md            your NVDA row + findings + re-test checklist
-  CHANGELOG.md
+  docs/SCREEN_READER_CHECKLIST.md     NEW: TalkBack, VoiceOver, real-user checklist
+  docs/ACCESSIBILITY_TESTING.md, CHANGELOG.md
 
-After copying, run:  npm run verify   (and  npm run test:e2e  if you have Playwright installed)
-Then commit and push; Vercel redeploys.
+Then run:  npm run verify   (and npm run test:e2e)

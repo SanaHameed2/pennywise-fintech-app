@@ -11,11 +11,11 @@ export function LanguageToggle() {
   // Remember the last control the user was working on inside the page. The toggle lives in the header,
   // so a keyboard / screen-reader user had to leave that control to reach it; afterwards we hand focus
   // back, instead of making them Tab through the whole header again (found in NVDA testing, 2026-11-26).
-  const lastMainFocus = useRef<HTMLElement | null>(null);
+  const lastMainFocus = useRef<{ el: HTMLElement; path: string } | null>(null);
   useEffect(() => {
     const onFocusIn = (e: FocusEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el?.closest?.('#main-content')) lastMainFocus.current = el;
+      if (el?.closest?.('#main-content')) lastMainFocus.current = { el, path: window.location.pathname };
     };
     document.addEventListener('focusin', onFocusIn);
     return () => document.removeEventListener('focusin', onFocusIn);
@@ -25,8 +25,12 @@ export function LanguageToggle() {
     const fromKeyboard = e.detail === 0;            // Enter / Space produce a click with detail 0; a mouse click does not
     await i18n.changeLanguage(target);
     const previous = lastMainFocus.current;
-    if (fromKeyboard && previous?.isConnected) {
-      requestAnimationFrame(() => previous.focus({ preventScroll: true }));   // after React has re-rendered in place
+    // Only hand focus back on the SAME page the user was working on (not a leftover from an earlier page).
+    if (fromKeyboard && previous && previous.path === window.location.pathname) {
+      requestAnimationFrame(() => {                 // after React has re-rendered in place
+        const fallback = document.querySelector<HTMLElement>('#main-content [tabindex="-1"]') ?? document.getElementById('main-content');
+        (previous.el.isConnected ? previous.el : fallback)?.focus({ preventScroll: true });
+      });
     }
   };
 
