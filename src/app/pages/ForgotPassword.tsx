@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
+import { authRedirectUrl } from '../../lib/platform';
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
@@ -17,7 +18,7 @@ export default function ForgotPassword() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError(t('auth.invalidEmail')); return; }
     setBusy(true); setError('');
     try {
-      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
+      const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirectUrl('reset-password') });
       // Network/rate-limit problems are reported; "no such account" is deliberately NOT revealed.
       if (err && /fetch|network|rate/i.test(err.message)) setError(t('auth.forgot.failed'));
       else setSent(true);

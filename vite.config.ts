@@ -7,6 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,          // registered from main.tsx, and only on the web (not inside the Android app)
       includeAssets: ['favicon.svg', 'offline.html', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'Pennywise',
@@ -64,7 +65,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,
-    testTimeout: 10000, 
     env: {
       VITE_SUPABASE_URL: 'https://example.supabase.co',
       VITE_SUPABASE_ANON_KEY: 'test-anon-key'

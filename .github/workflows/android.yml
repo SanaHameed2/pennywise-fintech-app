@@ -1,0 +1,70 @@
+name: Android
+
+on:
+  push:
+    branches: [main, master]
+    paths: ['android/**', 'src/**', 'capacitor.config.ts', 'package.json', 'package-lock.json', 'vite.config.ts', 'assets/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'src/**', 'capacitor.config.ts', 'package.json', 'package-lock.json', 'vite.config.ts', 'assets/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  debug-apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/gradle/wrapper/gradle-wrapper.properties
+
+      - run: npm ci
+
+      # Add VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY as repository secrets to build against your project.
+      # Without them the APK is still built (and still verifiable) but cannot sign in.
+      - name: Build web app
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://ci.invalid' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'ci-anon-key' }}
+
+      - name: Copy the web build into the Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Check the APK and the manifest
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          unzip -l "$APK" | grep -q "assets/public/index.html"
+          unzip -l "$APK" | grep -q "assets/capacitor.config.json"
+          grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:scheme="pennywise"' android/app/src/main/AndroidManifest.xml
+          ls -la "$APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pennywise-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

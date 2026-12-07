@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Navbar from '../components/Navbar';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
 import { OfflineBanner } from '../../components/OfflineBanner';
+import { LanguageAnnouncer } from '../../components/LanguageAnnouncer';
 
 // Page titles keep the browser tab and screen-reader page announcements meaningful in a single-page app.
 const TITLE_KEYS: Record<string, string> = {
@@ -68,6 +69,7 @@ const RootLayout = React.memo(() => {
       </a>
       <Navbar />
       <OfflineBanner />
+      <LanguageAnnouncer />
       <main id="main-content" ref={mainRef} tabIndex={-1} className="pt-20 min-h-screen outline-none">
         {/* Suspense here (not above the router) keeps the navbar and skip link on screen while a page loads */}
         <Suspense fallback={<LoadingSpinner />}>
