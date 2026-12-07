@@ -2,16 +2,39 @@ name: Supabase Keep-Alive
 
 on:
   schedule:
-    - cron: '0 0 */3 * *' # ہر 3 دن بعد رات 12 بجے (UTC)
-  workflow_dispatch: # تاکہ آپ خود بھی manually چلا سکیں
+    - cron: '0 0 */3 * *' # Har 3 din baad chalega
+  workflow_dispatch: # Manual test ke liye
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase REST API
+      - name: Ping Supabase to prevent pause
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          curl -s -o /dev/null -w "%{http_code}" \
-          -X GET "${{ secrets.SUPABASE_URL }}/rest/v1/" \
-          -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-          -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
+          # 1. Check agar URL khali hai
+          if [ -z "$SUPABASE_URL" ]; then
+            echo "Error: SUPABASE_URL secret khali hai!"
+            exit 1
+          fi
+          
+          # 2. Agar https:// nahi laga, toh khud laga dein
+          if [[ "$SUPABASE_URL" != https://* ]]; then
+            SUPABASE_URL="https://$SUPABASE_URL"
+          fi
+          
+          echo "Pinging: $SUPABASE_URL"
+          
+          # 3. Request bhejein aur Status Code save karein
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$SUPABASE_URL/rest/v1/" -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+          
+          echo "HTTP Status Code: $HTTP_CODE"
+          
+          # 4. Agar status 200 nahi aaya toh fail kar dein
+          if [ "$HTTP_CODE" -ne 200 ] && [ "$HTTP_CODE" -ne 401 ]; then
+            echo "Error: Supabase ping fail ho gaya."
+            exit 1
+          fi
+          echo "Success! Supabase active hai."
