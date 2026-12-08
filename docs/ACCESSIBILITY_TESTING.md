@@ -20,7 +20,7 @@ Step-by-step checklist for TalkBack, VoiceOver and a real-user session: [SCREEN_
 |---|---|---|---|---|---|---|
 |  |  | NVDA 20xx.x | Chrome, Windows | Login, then Transfer, English |  |  |
 | 2026-11-26 | Sana | NVDA | Chrome, Windows 10 | **Language switch on the PIN / review step** (see below) | Partial / Issues found | **Announced:** NVDA reported Urdu speech synthesis not supported and announced digit/protected-blank cues (`digit 3 of 6 entered protected blank`, `star`). **Focus:** Focus shifted away from the PIN input toward navigation/header controls on language switch instead of staying on the PIN input. **Data preserved:** Beneficiary (`SANA`), bank (`DubaiIslamic`), IBAN (`PK36...6702`), amount (`Rs. 2,000.00`), and note (`for book purchase`) stayed intact; transfer completed after finishing PIN. |
-|  |  | TalkBack | Chrome, Android | Transfer |  |  |
+| 2026-12-08 | Sana | TalkBack | Chrome, Android | Transfer | Pass | Tested on a real Android device (APK). Swipe navigation and double-tap worked. PIN digits and amount were preserved during the transfer. |
 |  |  | VoiceOver | Safari, iOS | Transfer |  |  |
 |  |  | (a real screen-reader user) |  | Transfer, Settings |  |  |
 
@@ -45,6 +45,7 @@ Step-by-step checklist for TalkBack, VoiceOver and a real-user session: [SCREEN_
 ## How to report a problem
 
 Open an issue with: assistive technology and version, browser, OS, the page, what you expected and what happened.
+
 ## Findings from the 2026-11-26 NVDA session, and what changed
 
 | # | What was observed | Cause | Change made | Status |
